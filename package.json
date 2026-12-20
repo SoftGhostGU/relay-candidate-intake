@@ -1,0 +1,1 @@
+{"name":"relay-candidate-intake","private":true,"type":"module","scripts":{"build":"vite build","test":"node smoke.mjs"},"dependencies":{"react":"18.3.1","react-dom":"18.3.1","vite":"6.3.6"},"devDependencies":{"playwright":"1.55.1"}}
