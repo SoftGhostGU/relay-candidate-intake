@@ -1,0 +1,29 @@
+name: Compose and browser acceptance
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start from a clean checkout
+        run: |
+          docker compose up -d --build --wait
+          curl --fail --silent --show-error --retry 30 --retry-all-errors --retry-delay 2 --max-time 5 http://127.0.0.1:8180/health
+      - name: Verify the HTTP contract
+        run: python3 contract.py
+      - name: Verify critical mobile browser paths
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium --only-shell
+          npm test
+      - name: Show service logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Stop containers
+        if: always()
+        run: docker compose down
